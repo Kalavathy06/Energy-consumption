@@ -1,12 +1,18 @@
-from fastapi import APIRouter, UploadFile, File
+from fastapi import APIRouter, UploadFile
 import pandas as pd
-from io import StringIO
 
 router = APIRouter()
 
-@router.post("/csv")
-async def upload_csv(file: UploadFile = File(...)):
-    content = await file.read()
-    df = pd.read_csv(StringIO(content.decode()))
-    # TODO: Store df in database
-    return {"rows": len(df), "columns": list(df.columns)}
+@router.post("/upload")
+async def upload_file(file: UploadFile):
+    df = pd.read_csv(file.file)
+
+    # Ensure columns exist
+    df.columns = ["timestamp", "kwh"]
+
+    df["timestamp"] = pd.to_datetime(df["timestamp"])
+
+    return {
+        "message": "File uploaded successfully",
+        "rows": len(df)
+    }

@@ -1,13 +1,8 @@
 from fastapi import FastAPI
-from routes import upload
+from app.routes import upload, dashboard, anomaly, manager
 
-app = FastAPI(
-    title="Commercial Energy Consumption Analytics & Anomaly Alerts",
-    description="API for energy data ingestion, analytics, anomaly detection, and alerting."
-)
+app = FastAPI()
 
-app.include_router(upload.router, prefix="/upload", tags=["Upload"])
-
-@app.get("/")
-def read_root():
-    return {"message": "Welcome to the Commercial Energy Analytics API"}
+app.include_router(upload.router)
+app.include_router(dashboard.router)
+app.include_router(manager.router)
